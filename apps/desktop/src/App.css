@@ -474,7 +474,9 @@ button.primary:active:not(:disabled),
   cursor: pointer;
 }
 .dialog button.primary:disabled { opacity: 0.5; cursor: default; }
-.import-files { width: calc(100% - 32px); margin: 8px 16px; border-collapse: collapse; font-size: 13px; }
+.import-files-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 8px 16px; }
+.import-files { width: 100%; border-collapse: collapse; font-size: 13px; }
+.import-files thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); }
 .import-files th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 6px; }
 .import-files td { padding: 5px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
 .import-files td.file { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -489,6 +491,29 @@ button.primary:active:not(:disabled),
 .import-report li:last-child { border-bottom: none; }
 .report-details { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
 .report-warning { font-size: 12.5px; margin-top: 4px; color: var(--danger); }
+
+/* ---------- About ---------- */
+.about-dialog { width: min(520px, 100%); }
+.about-body { padding: 16px; overflow-y: auto; min-height: 0; }
+.about-app { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.about-app .app-logo { width: 40px; height: 40px; margin-right: 0; }
+.about-name { font-size: 16px; font-weight: 600; }
+.about-version { color: var(--muted); font-size: 12.5px; }
+.about-stats { width: 100%; border-collapse: collapse; font-size: 13px; }
+.about-stats th { text-align: left; font-weight: normal; color: var(--muted); padding: 4px 0; }
+.about-stats td { text-align: right; font-variant-numeric: tabular-nums; padding: 4px 0; }
+.about-stats tr + tr > * { border-top: 1px solid var(--border); }
+.about-body h3 { font-size: 13px; margin: 18px 0 4px; }
+.about-body .hint { font-size: 12.5px; line-height: 1.5; margin: 4px 0; padding: 0; }
+.about-issues { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 6px; }
+.about-issues li + li { border-top: 1px solid var(--border); }
+.about-issues button {
+  display: flex; width: 100%; gap: 12px; align-items: baseline; padding: 6px 10px;
+  border: none; background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; font-size: 13px;
+}
+.about-issues button:hover { background: var(--hover); }
+.about-issues .issue-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.about-issues .issue-notebook { color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 /* ---------- Trash ---------- */
 /* Trashed notes reuse the Notes section, marked in the danger color so they can't pass for live notes. */

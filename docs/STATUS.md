@@ -46,6 +46,7 @@ Checkpoint: 2026-11-22.
 - **2d vault sections (2026-11-20, branch `feature/vault`):** select text → 🔒 encrypts it into a section. One passphrase (Argon2id) unwraps a random vault key, which is kept only in memory; it locks after 3 minutes idle, when the window is hidden, or with ⚙ → Lock vault. Change passphrase rewraps the key. Attachments can't go inside a section. The exports hold no Evernote-encrypted text, so there was nothing to convert. Design in [vault.md](vault.md).
   - Tests: core crypto (wrong passphrase, tampering, rewrap, two keys) and vault keys syncing through the server. Checked in the browser build: set up, encrypt, edit, lock, wrong passphrase, unlock, reload, remove encryption. The auto-lock timer and Change passphrase dialog weren't clicked through yet.
   - **The server must run 0.2.0 before a synced device uses the vault:** older servers reject the new `vault_key` records, which stops that device's sync.
+- **Full Evernote import (2026-11-22):** all 900 notes from about 58 exports imported. ⚙ → About shows counts, storage on this device, and the notes still marked "⚠ Attachment missing from the Evernote export" (13 at import), each clickable. The import dialog's file list now scrolls, so any number of files fits in one pass.
 - **Credentials:** be aggressively careful from here on; rules in [deploy.md](deploy.md#credentials).
 
 Details are in [milestone-2.md](milestone-2.md); the overall plan is in [design.md](design.md).

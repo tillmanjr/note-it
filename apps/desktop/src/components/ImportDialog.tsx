@@ -98,46 +98,49 @@ export function ImportDialog({
               }}
             />
             {pending.length > 0 && (
-              <table className="import-files">
-                <thead>
-                  <tr>
-                    <th>File</th>
-                    <th>Notes</th>
-                    <th>Into notebook</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {pending.map((p) => (
-                    <tr key={p.fileName}>
-                      <td className="file">{p.fileName}</td>
-                      {p.error ? (
-                        <td colSpan={2} className="error">
-                          {p.error}
-                        </td>
-                      ) : (
-                        <>
-                          <td className="num">{p.notes!.length}</td>
-                          <td>
-                            <input
-                              value={p.notebookName}
-                              onChange={(e) =>
-                                setPending((prev) => prev.map((x) => (x === p ? { ...x, notebookName: e.target.value } : x)))
-                              }
-                            />
-                            {existing(p.notebookName) && <span className="badge">existing</span>}
-                          </td>
-                        </>
-                      )}
-                      <td>
-                        <button title="Remove" onClick={() => setPending((prev) => prev.filter((x) => x !== p))}>
-                          ×
-                        </button>
-                      </td>
+              // Scrolls on its own so a long list of files keeps the Import button in view.
+              <div className="import-files-scroll">
+                <table className="import-files">
+                  <thead>
+                    <tr>
+                      <th>File</th>
+                      <th>Notes</th>
+                      <th>Into notebook</th>
+                      <th />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {pending.map((p) => (
+                      <tr key={p.fileName}>
+                        <td className="file">{p.fileName}</td>
+                        {p.error ? (
+                          <td colSpan={2} className="error">
+                            {p.error}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="num">{p.notes!.length}</td>
+                            <td>
+                              <input
+                                value={p.notebookName}
+                                onChange={(e) =>
+                                  setPending((prev) => prev.map((x) => (x === p ? { ...x, notebookName: e.target.value } : x)))
+                                }
+                              />
+                              {existing(p.notebookName) && <span className="badge">existing</span>}
+                            </td>
+                          </>
+                        )}
+                        <td>
+                          <button title="Remove" onClick={() => setPending((prev) => prev.filter((x) => x !== p))}>
+                            ×
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             <footer>
               <button onClick={() => fileInput.current?.click()}>Choose .enex files…</button>

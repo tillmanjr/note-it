@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { bodyText } from './bodyText'
+import { MISSING_ATTACHMENT_TEXT } from './model'
 import { NoteStore, ftsQuery, type BlobStore, type SqlDriver } from './store'
 import { buildTagTree, tagPath } from './tagTree'
 
@@ -251,6 +252,30 @@ describe('hierarchical tags', () => {
     expect(counts.notebooks[b.id]).toBeUndefined()
     expect(counts.tags).toMatchObject({ [home.id]: 2, [garden.id]: 2 })
     expect(counts.tags[home.id]).toBe((await store.queryNotes({ tagId: home.id })).length)
+  })
+})
+
+describe('library stats', () => {
+  it('counts live things, sizes storage, and finds notes missing an imported attachment', async () => {
+    const nb = await store.createNotebook('NB')
+    await store.createTag('Home')
+    const ok = await store.createNote(nb.id, 'Fine')
+    await store.indexNoteText(ok.id, 'Attachment of a missing cat')
+    const gap = await store.createNote(nb.id, 'Receipt')
+    await store.indexNoteText(gap.id, `Before
+
+⚠ ${MISSING_ATTACHMENT_TEXT}
+
+After`)
+    const gone = await store.createNote(nb.id, 'Old receipt')
+    await store.indexNoteText(gone.id, `⚠ ${MISSING_ATTACHMENT_TEXT}`)
+    await store.trashNote(gone.id)
+    await store.putAttachment(new Uint8Array(10), 'image/png', 'a.png')
+
+    const stats = await store.libraryStats()
+    expect(stats).toMatchObject({ notes: 2, trashed: 1, notebooks: 1, tags: 1, attachments: 1, attachmentBytes: 10 })
+    expect(stats.databaseBytes).toBeGreaterThan(0)
+    expect(stats.missingAttachments.map((n) => n.id)).toEqual([gap.id])
   })
 })
 

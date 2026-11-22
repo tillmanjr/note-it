@@ -151,11 +151,13 @@ export function SettingsMenu({
   theme,
   onTheme,
   onImport,
+  onAbout,
   sync,
 }: {
   theme: ThemePref
   onTheme: (pref: ThemePref) => void
   onImport: () => void
+  onAbout: () => void
   sync: SyncMenu
 }) {
   const [open, setOpen] = useState(false)
@@ -229,6 +231,11 @@ export function SettingsMenu({
               </button>
             </>
           )}
+          <div className="menu-separator" />
+          <button className="menu-item" role="menuitem" onClick={close(onAbout)}>
+            <span className="menu-icon">ⓘ</span> About
+            <span className="menu-hint">counts, storage, import issues</span>
+          </button>
         </div>
       )}
       {changing && <ChangePassphraseDialog onClose={() => setChanging(false)} />}

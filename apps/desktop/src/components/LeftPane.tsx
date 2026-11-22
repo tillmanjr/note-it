@@ -28,6 +28,7 @@ interface Props {
   onNew: () => void
   onSearch: () => void
   onImport: () => void
+  onAbout: () => void
   sync: SyncMenu
   onChanged: () => Promise<void>
 }
@@ -41,7 +42,7 @@ function Count({ n = 0 }: { n?: number }) {
 // Notes can instead sit above the editor (see NotesAboveEditor); then Notebooks and Tags share the pane.
 export function LeftPane({
   store, notebooks, tags, view, viewTitle, notes, counts, sort, selectedId, notesPlacement, onNotesPlacement,
-  onView, onSort, onSelect, onNew, onSearch, onImport, sync, onChanged,
+  onView, onSort, onSelect, onNew, onSearch, onImport, onAbout, sync, onChanged,
 }: Props) {
   const [editing, setEditing] = useState<Id | null>(null)
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set())
@@ -221,7 +222,7 @@ export function LeftPane({
       <header className="app-bar">
         <Logo />
         <SyncIndicator sync={sync} />
-        <SettingsMenu theme={theme} onTheme={setTheme} onImport={onImport} sync={sync} />
+        <SettingsMenu theme={theme} onTheme={setTheme} onImport={onImport} onAbout={onAbout} sync={sync} />
       </header>
       <div className="pane-top">
         <button className="primary" title="New note (Ctrl+N)" onClick={onNew} disabled={view.kind === 'trash'}>

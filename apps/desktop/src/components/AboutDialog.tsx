@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Id, LibraryStats, NoteStore, Notebook } from '@tdjr/core'
 import { Logo } from './Logo'
+import { Tooltip } from './Tooltip'
 
 declare const __APP_VERSION__: string
 
@@ -30,9 +31,25 @@ export function AboutDialog({
   const [stats, setStats] = useState<LibraryStats | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [resolving, setResolving] = useState<Id | null>(null)
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
+  const refresh = () => store.libraryStats().then(setStats, fail)
+
   useEffect(() => {
-    store.libraryStats().then(setStats, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+    void refresh()
   }, [store])
+
+  const resolve = async (id: Id) => {
+    setResolving(id)
+    try {
+      await store.removeMissingAttachmentMarkers(id)
+      await refresh()
+    } catch (e) {
+      fail(e)
+    } finally {
+      setResolving(null)
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -90,16 +107,22 @@ export function AboutDialog({
                 <>
                   <p className="hint">
                     {stats.missingAttachments.length === 1 ? '1 note is' : `${stats.missingAttachments.length} notes are`} missing an
-                    attachment that Evernote left out of its export. Each shows “⚠ Attachment missing” where it was. Click one to
-                    open it.
+                    attachment that Evernote left out of its export. Each shows “⚠ Attachment missing” where it was. Click a note
+                    to open it. Once you’ve fixed it, or decided to leave it, Resolve removes the ⚠ line; deleting that line in
+                    the note does the same.
                   </p>
                   <ul className="about-issues">
                     {stats.missingAttachments.map((n) => (
                       <li key={n.id}>
-                        <button onClick={() => onOpen(n.id)}>
+                        <button className="issue-open" onClick={() => onOpen(n.id)}>
                           <span className="issue-title">{n.title || 'Untitled'}</span>
                           <span className="issue-notebook">{notebookName(n.notebookId)}</span>
                         </button>
+                        <Tooltip tip="Remove the ⚠ line from this note" align="end">
+                          <button className="issue-resolve" disabled={resolving !== null} onClick={() => void resolve(n.id)}>
+                            {resolving === n.id ? 'Resolving…' : 'Resolve'}
+                          </button>
+                        </Tooltip>
                       </li>
                     ))}
                   </ul>

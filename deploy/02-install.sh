@@ -2,12 +2,18 @@
 # Installs the sync server's services on the hardened droplet (after 01-harden.sh). Run once with sudo from a
 # copy of the deploy/ folder:
 #   sudo bash 02-install.sh <age public key> [ACME email]
+# Running it again (e.g. after changing files/), plain `sudo bash 02-install.sh` reuses both from the first run.
 # The age public key (age1…) encrypts the nightly backups; its private half stays on the PC. Safe to run again.
 # Holds no secrets: the database uses peer authentication over its socket, so there is no password to generate.
 set -euo pipefail
 
 RECIPIENT=${1:-}
 ACME_EMAIL=${2:-}
+# Running again: reuse the backup key and ACME email from the first run unless new ones are given.
+if [[ -z $RECIPIENT && -f /etc/notes/backup-recipient.txt ]]; then RECIPIENT=$(cat /etc/notes/backup-recipient.txt); fi
+if [[ -z $ACME_EMAIL && -f /etc/caddy/Caddyfile ]]; then
+  ACME_EMAIL=$(sed -n '1,/^}/s/^[[:space:]]*email[[:space:]]\+\([^[:space:]]\+\)$/\1/p' /etc/caddy/Caddyfile | head -n 1)
+fi
 HERE=$(cd "$(dirname "$0")" && pwd)
 FILES=$HERE/files
 NODE_MAJOR=24
@@ -72,7 +78,11 @@ systemctl daemon-reload
 systemctl enable notes-server
 systemctl enable --now notes-backup.timer
 
-step "Caddy (TLS for notes.tillmanjr.com)"
+step "Explorations (static pages published from the PC by tillmanjr/explorations)"
+# tillman owns it, so publishing needs no sudo; Caddy only reads. Releases are swapped in through the current link.
+install -d -m 755 -o tillman -g tillman /srv/explorations /srv/explorations/releases
+
+step "Caddy (TLS for notes.tillmanjr.com and explorations.tillmanjr.com)"
 {
   if [[ -n $ACME_EMAIL ]]; then printf '{\n\temail %s\n}\n\n' "$ACME_EMAIL"; fi
   cat "$FILES/Caddyfile"

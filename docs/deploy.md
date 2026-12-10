@@ -82,13 +82,29 @@ sudo notes-deploy
 curl -s https://notes.tillmanjr.com/health
 ```
 
-[`deploy/02-install.sh`](../deploy/02-install.sh) installs the package repos and packages, the `notes` user and its directories, the database, the commands `notes-deploy`, `notes-admin` and `notes-backup`, the services and Caddy. It's safe to run again after changing anything under `deploy/files/`.
+[`deploy/02-install.sh`](../deploy/02-install.sh) installs the package repos and packages, the `notes` user and its directories, the database, the commands `notes-deploy`, `notes-admin` and `notes-backup`, the services, `/srv/explorations` and Caddy.
+- It's safe to run again after changing anything under `deploy/files/`. Copy `deploy/` over again first.
+- When run again, plain `sudo bash deploy/02-install.sh` reuses the backup key and ACME email from the first run.
+
+## Explorations site (added 2026-12-10)
+
+`https://explorations.tillmanjr.com` serves public, static pages from the droplet. The content and the tools that publish it are in the separate repo [tillmanjr/explorations](https://github.com/tillmanjr/explorations), which records the design in `docs/design.md`.
+
+| | |
+|---|---|
+| DNS | Cloudflare DNS-only: A and AAAA records for `explorations`, pointing to the same reserved IPs as `notes` |
+| Caddy | The second site block in [`deploy/files/Caddyfile`](../deploy/files/Caddyfile): `file_server` over `/srv/explorations/current`, a 404 page, `Cache-Control: no-cache`, and its log in `/var/log/caddy/explorations.log` |
+| Files | `/srv/explorations/releases/<stamp>/`, with `current` linked to the live one. `tillman` owns them, so publishing needs no sudo. |
+| Publishing | Run `npm run publish` in the explorations repo. It streams the site over SSH with the `notes_droplet` key, switches `current` and checks the live build stamp. |
+| Isolation | It's a separate origin from `notes.`, so the pages' scripts can't reach the sync server's origin. Nothing on it uses cookies or auth. |
+
+Further subdomains work the same way: a DNS-only A/AAAA record, then a site block in the Caddyfile.
 
 ## Day to day
 
 - **New release:** after the workflow finishes, run `sudo notes-deploy` on the droplet. `sudo notes-deploy server-v0.1.0` installs or rolls back to a specific release.
 - **Approve a device:** in the app, use ⚙ → Request access… with `https://notes.tillmanjr.com`. Then on the droplet run `sudo notes-admin pending`, and `sudo notes-admin approve <CODE>` if the code matches the one the app shows. `sudo notes-admin devices` lists devices and `sudo notes-admin revoke <id>` disconnects one.
-- **Logs:** `journalctl -u notes-server -f` for the server and `/var/log/caddy/notes.log` for requests.
+- **Logs:** `journalctl -u notes-server -f` for the server, and `/var/log/caddy/notes.log` and `/var/log/caddy/explorations.log` for requests.
 - **Backups to the PC:** `npm run backup:pull`. The files stay encrypted.
 
 ## Restore

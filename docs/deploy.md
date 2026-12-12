@@ -1,3 +1,7 @@
+---
+status: current
+covers: [deploy/**, .github/workflows/server-release.yml, apps/server/build.mjs]
+---
 # Deploy
 
 The sync server's droplet. Spec in [recommended-droplet.md](recommended-droplet.md); how sync works in [sync.md](sync.md).

@@ -96,4 +96,21 @@ Android build and install: see [docs/mobile.md](docs/mobile.md).
 - [tags.md](docs/tags.md): tag paths, moving and merging
 - [mobile.md](docs/mobile.md): the tablet app, building and installing
 - [deploy.md](docs/deploy.md): the droplet, releases and backups
-- [milestone-2.md](docs/milestone-2.md), [editor-spike.md](docs/editor-spike.md), [recommended-droplet.md](docs/recommended-droplet.md): earlier plans
+- [recommended-droplet.md](docs/recommended-droplet.md): the droplet's spec
+- [decisions.md](docs/decisions.md): decisions since 2026-12-12 (earlier ones are in each area doc)
+- [testing.md](docs/testing.md): where tests live and how to run them
+- [milestone-2.md](docs/history/milestone-2.md), [editor-spike.md](docs/history/editor-spike.md), [status-2026-11-22.md](docs/history/status-2026-11-22.md): earlier plans and the full status log to 2026-11-22
+
+## Development workflow
+
+This repo uses the ai-rules tooling (`.ai-rules.json`). `npm install` points git at `.githooks` (or run `git config core.hooksPath .githooks` once per clone).
+
+- **Pre-commit:** gitleaks blocks staged secrets.
+- **Pre-push:** before every push, these checks run in order and block on failure:
+  1. the gitleaks full-history scan that CI runs;
+  2. start the local Postgres and wait until it's healthy;
+  3. `npm run typecheck`;
+  4. `npm test`.
+
+  A pass on a clean tree is recorded, so pushing that same commit doesn't rerun them. Run the checks first with `node <ai-rules>/tools/prepush/prepush.ts && git push`.
+- **Tests** live in each package's `test/` folder ([testing.md](docs/testing.md)).

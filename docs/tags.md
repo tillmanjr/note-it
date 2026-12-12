@@ -1,3 +1,7 @@
+---
+status: current
+covers: [packages/core/src/tagTree.ts]
+---
 # Tag paths, editing and moving
 
 Decided with the user on 2026-11-22. Tags are hierarchical (each has an optional parent); a path like `Ingredients/Lemons` names a tag by its parents.

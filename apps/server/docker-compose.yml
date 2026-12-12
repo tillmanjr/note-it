@@ -8,6 +8,11 @@ services:
       POSTGRES_DB: notes
     ports:
       - "127.0.0.1:5320:5432"
+    healthcheck: # lets `up --wait` (pre-push) return only once Postgres accepts connections
+      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
     volumes:
       - pgdata:/var/lib/postgresql/data
 volumes:

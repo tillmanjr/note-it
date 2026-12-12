@@ -1,3 +1,7 @@
+---
+status: current
+covers: [packages/core/src/vault.ts, apps/desktop/src/vault.ts]
+---
 # Vault-encrypted sections (milestone 2d)
 
 Decided with the user on 2026-11-20. Refines "Encrypted sections" in [design.md](design.md).

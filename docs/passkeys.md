@@ -1,3 +1,7 @@
+---
+status: current
+covers: [apps/server/src/passkey.ts, apps/server/src/admin.ts, apps/desktop/src-tauri/src/passkey.rs]
+---
 # Passkeys (2c-2)
 
 Decided with the user on 2026-11-20. This replaces the setup and device codes, and the long-lived device tokens, from [sync.md](sync.md).

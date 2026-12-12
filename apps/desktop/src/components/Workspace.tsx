@@ -4,6 +4,7 @@ import { LeftPane, type View } from './LeftPane'
 import { NoteEditor } from './NoteEditor'
 import { SearchOverlay, type SearchScope } from './SearchOverlay'
 import { ImportDialog } from './ImportDialog'
+import { AboutDialog } from './AboutDialog'
 import { NotesAboveEditor, NotesSection, useNotesPlacement } from './NotesSection'
 import { DisconnectDialog, RequestAccessDialog, WaitingDialog } from './SyncDialogs'
 import { useSync } from '../sync'
@@ -47,6 +48,7 @@ export function Workspace({ store }: { store: NoteStore }) {
   const [current, setCurrent] = useState<NoteMeta | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [notesPlacement, setNotesPlacement] = useNotesPlacement()
   const sync = useSync(store)
   const [syncDialog, setSyncDialog] = useState<'request' | 'waiting' | 'disconnect' | null>(null)
@@ -262,6 +264,7 @@ export function Workspace({ store }: { store: NoteStore }) {
           onNew={() => void newNote()}
           onSearch={() => setSearchOpen(true)}
           onImport={() => setImportOpen(true)}
+          onAbout={() => setAboutOpen(true)}
           sync={{
             access: sync.access,
             status: sync.status,
@@ -309,6 +312,17 @@ export function Workspace({ store }: { store: NoteStore }) {
               if (notebookId) setView({ kind: 'notebook', id: notebookId })
               else await refreshNotes()
             }}
+          />
+        )}
+        {aboutOpen && (
+          <AboutDialog
+            store={store}
+            notebooks={notebooks}
+            onOpen={(id) => {
+              setAboutOpen(false)
+              void openNote(id)
+            }}
+            onClose={() => setAboutOpen(false)}
           />
         )}
         {syncDialog === 'request' && (

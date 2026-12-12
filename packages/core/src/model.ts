@@ -51,6 +51,22 @@ export interface NoteCounts {
   tags: Record<Id, number>
 }
 
+/** Totals for the About dialog. Sizes are bytes on this device. */
+export interface LibraryStats {
+  notes: number
+  trashed: number
+  notebooks: number
+  tags: number
+  attachments: number
+  attachmentBytes: number
+  databaseBytes: number
+  /** Live notes holding the import marker for an attachment Evernote left out of its export. */
+  missingAttachments: NoteMeta[]
+}
+
+/** Text the Evernote import leaves where an attachment was missing from the export. */
+export const MISSING_ATTACHMENT_TEXT = 'Attachment missing from the Evernote export'
+
 export interface NoteQuery {
   notebookId?: Id
   /** Matches notes tagged with this tag or any descendant tag. */

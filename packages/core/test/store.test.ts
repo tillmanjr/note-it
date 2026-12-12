@@ -1,9 +1,9 @@
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
-import { bodyText } from './bodyText'
-import { NoteStore, ftsQuery, type BlobStore, type SqlDriver } from './store'
-import { buildTagTree, tagPath } from './tagTree'
+import { bodyText } from '../src/bodyText'
+import { NoteStore, ftsQuery, type BlobStore, type SqlDriver } from '../src/store'
+import { buildTagTree, tagPath } from '../src/tagTree'
 
 function memoryDriver(): SqlDriver {
   const db = new DatabaseSync(':memory:')

@@ -1,9 +1,9 @@
 import { ulid } from 'ulid'
 import * as Y from 'yjs'
-import { BODY_FIELD, snippetOf } from './bodyText'
+import { BODY_FIELD, bodyText, snippetOf } from './bodyText'
 import { fromBase64, sha256Hex, toBase64 } from './encoding'
 import { SyncLedger } from './ledger'
-import type { Attachment, Id, NoteCounts, NoteMeta, NoteQuery, Notebook, Tag } from './model'
+import { MISSING_ATTACHMENT_TEXT, type Attachment, type Id, type LibraryStats, type NoteCounts, type NoteMeta, type NoteQuery, type Notebook, type Tag } from './model'
 import { MIGRATIONS } from './schema'
 import { cleanTagName, descendantTagIds, sameTagName, splitTagPath, wouldCreateCycle } from './tagTree'
 import type { KeyWrap, VaultKeyRecord } from './vault'
@@ -79,7 +79,19 @@ export function ftsQuery(text: string): string | null {
   return words.map((w) => `"${w.replace(/"/g, '""')}"*`).join(' ')
 }
 
-/** `local`: something changed on this device. `remote`: changes arrived from another device. */
+/** Text directly inside a block, formatting dropped. */
+function plainText(el: Y.XmlElement): string {
+  return el
+    .toArray()
+    .flatMap((c) => (c instanceof Y.XmlText ? (c.toDelta() as { insert: unknown }[]) : []))
+    .map((op) => (typeof op.insert === 'string' ? op.insert : ''))
+    .join('')
+}
+
+/**
+ * `local`: something changed on this device. `remote`: changes made outside the open editor (arrived from another
+ * device, or a store-side body edit such as resolving an import issue) that open views should merge in.
+ */
 export type StoreEvent =
   | { type: 'local' }
   | { type: 'remote'; metadata: boolean; purged: string[]; bodies: Map<Id, Uint8Array[]> }
@@ -342,6 +354,28 @@ export class NoteStore {
     return { all, notebooks, tags: tagCounts }
   }
 
+  /** Counts and storage for the About dialog, plus notes whose import left an attachment out. */
+  async libraryStats(): Promise<LibraryStats> {
+    const one = async (sql: string) => Number((await this.db.select<{ n: number | null }>(sql))[0]?.n ?? 0)
+    const [notes, trashed, notebooks, tags, attachments, attachmentBytes, databaseBytes, missing] = await Promise.all([
+      one('SELECT COUNT(*) AS n FROM note WHERE deleted_at IS NULL'),
+      one('SELECT COUNT(*) AS n FROM note WHERE deleted_at IS NOT NULL'),
+      one('SELECT COUNT(*) AS n FROM notebook WHERE deleted_at IS NULL'),
+      one('SELECT COUNT(*) AS n FROM tag WHERE deleted_at IS NULL'),
+      // Only files stored here: ones known from other devices but not downloaded yet don't take space.
+      one('SELECT COUNT(*) AS n FROM attachment WHERE hash NOT IN (SELECT hash FROM blob_missing)'),
+      one('SELECT SUM(size) AS n FROM attachment WHERE hash NOT IN (SELECT hash FROM blob_missing)'),
+      one('SELECT page_count * page_size AS n FROM pragma_page_count(), pragma_page_size()'),
+      this.db.select<NoteRow>(
+        `SELECT ${NOTE_COLUMNS} FROM note n
+         WHERE n.deleted_at IS NULL AND n.rid IN (SELECT rowid FROM note_fts WHERE note_fts MATCH ?)
+         ORDER BY n.title COLLATE NOCASE ASC`,
+        [`body : "${MISSING_ATTACHMENT_TEXT}"`],
+      ),
+    ])
+    return { notes, trashed, notebooks, tags, attachments, attachmentBytes, databaseBytes, missingAttachments: missing.map(toNote) }
+  }
+
   // ---------- Notes ----------
 
   async queryNotes(q: NoteQuery = {}): Promise<NoteMeta[]> {
@@ -510,6 +544,37 @@ export class NoteStore {
   async indexNoteText(id: Id, text: string): Promise<void> {
     await this.db.execute('UPDATE note SET snippet = ? WHERE id = ?', [snippetOf(text), id])
     await this.db.execute('UPDATE note_fts SET body = ? WHERE rowid = (SELECT rid FROM note WHERE id = ?)', [text, id])
+  }
+
+  /**
+   * Resolves a note's import issue: removes the "Attachment missing" lines the Evernote import left in its body.
+   * Returns how many were removed. The edit syncs like any other, and an open editor merges it in.
+   */
+  async removeMissingAttachmentMarkers(id: Id): Promise<number> {
+    const body = await this.loadNoteBody(id)
+    if (!body) return 0
+    const doc = new Y.Doc()
+    Y.applyUpdate(doc, body)
+    const before = Y.encodeStateVector(doc)
+    // The import writes each marker as a paragraph of its own; find those blocks wherever they sit.
+    const markers: { parent: Y.XmlElement | Y.XmlFragment; el: Y.XmlElement }[] = []
+    const walk = (parent: Y.XmlElement | Y.XmlFragment) => {
+      for (const el of parent.toArray()) {
+        if (!(el instanceof Y.XmlElement)) continue
+        if (el.nodeName === 'paragraph' && plainText(el).includes(MISSING_ATTACHMENT_TEXT)) markers.push({ parent, el })
+        else walk(el)
+      }
+    }
+    walk(doc.getXmlFragment(BODY_FIELD))
+    if (markers.length === 0) return 0
+    doc.transact(() => {
+      for (const { parent, el } of markers) parent.delete(parent.toArray().indexOf(el), 1)
+    })
+    const update = Y.encodeStateAsUpdate(doc, before)
+    await this.appendNoteUpdate(id, update, false)
+    await this.indexNoteText(id, bodyText(Y.encodeStateAsUpdate(doc)))
+    this.emit({ type: 'remote', metadata: false, purged: [], bodies: new Map([[id, [update]]]) })
+    return markers.length
   }
 
   // ---------- Import ----------

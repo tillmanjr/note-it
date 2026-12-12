@@ -1,3 +1,4 @@
+import { MISSING_ATTACHMENT_TEXT } from '@tdjr/core'
 import { cleanPastedHtml } from '@tdjr/editor'
 
 // ENML → HTML in the shape the note schema parses (see @tdjr/editor). Evernote-specific
@@ -111,7 +112,7 @@ export function enmlToHtml(enml: string, media: Map<string, MediaRef>): { html: 
       // Evernote sometimes omits a resource from its own export; leave a visible marker.
       stats.missingMedia++
       const p = doc.createElement('p')
-      p.textContent = '⚠ Attachment missing from the Evernote export'
+      p.textContent = `⚠ ${MISSING_ATTACHMENT_TEXT}`
       el.replaceWith(p)
       return
     }

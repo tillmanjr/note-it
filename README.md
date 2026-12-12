@@ -69,6 +69,14 @@ A personal, self-hosted notes service built to replace Evernote for one user. No
 
 In Windows PowerShell 5.1, use `npm.cmd` in place of `npm` if the execution policy blocks `npm.ps1`.
 
+### Installing the desktop app
+
+`npm run desktop:installer` builds `apps/desktop/src-tauri/target/release/bundle/nsis/tdjr-notes_<version>_x64-setup.exe`. Run it to install the app for the current user (no admin rights): it gets a Start menu entry and an uninstaller in Windows Settings → Apps. The installer isn't code-signed, so SmartScreen warns the first time; choose **More info → Run anyway**.
+
+- The installed app uses the same data as `npm run desktop` (both use `%APPDATA%\com.tdjr.notes`), so notes, the vault and the sync connection carry over. Don't run both at once.
+- Its Request access defaults to https://notes.tillmanjr.com.
+- To update, bump `version` in `apps/desktop/src-tauri/tauri.conf.json`, rebuild, and run the new installer over the old one.
+
 Android build and install: see [docs/mobile.md](docs/mobile.md).
 
 ### Ports

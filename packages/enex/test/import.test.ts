@@ -231,4 +231,33 @@ describe('importNotes', () => {
     const again = await importNotes(store, notes, { notebookName: 'recipes' })
     expect(again).toMatchObject({ imported: 0, skippedDuplicates: 2, notebookId: report.notebookId })
   })
+  it('lists notes missing an attachment until the marker is removed', async () => {
+    const notes = [
+      {
+        title: 'Receipt', createdAt: 1_400_000_000_000, updatedAt: 1_400_000_000_000, tags: [],
+        content: enml('<div>Store</div><en-media hash="00000000000000000000000000000000" type="application/pdf"/><div>Total</div>'),
+        resources: [], sourceUrl: null,
+      },
+      { title: 'Fine', createdAt: 1_400_000_000_001, updatedAt: null, tags: [], content: enml('<div>ok</div>'), resources: [], sourceUrl: null },
+    ]
+    await importNotes(store, notes, { notebookName: 'Docs' })
+    const [receipt] = (await store.libraryStats()).missingAttachments
+    expect(receipt.title).toBe('Receipt')
+
+    const events: unknown[] = []
+    store.onChange((e) => events.push(e))
+    expect(await store.removeMissingAttachmentMarkers(receipt.id)).toBe(1)
+    expect((await store.libraryStats()).missingAttachments).toEqual([])
+    expect(await store.removeMissingAttachmentMarkers(receipt.id)).toBe(0)
+    expect(events).toContainEqual(expect.objectContaining({ type: 'remote', bodies: new Map([[receipt.id, [expect.any(Uint8Array)]]]) }))
+
+    const doc = new Y.Doc()
+    Y.applyUpdate(doc, (await store.loadNoteBody(receipt.id))!)
+    const blocks = doc.getXmlFragment('body').toArray() as Y.XmlElement[]
+    expect(blocks.map((p) => [p.nodeName, p.toArray().map((t) => (t as Y.XmlText).toJSON()).join('')])).toEqual([
+      ['paragraph', 'Store'],
+      ['paragraph', 'Total'],
+    ])
+    expect((await store.getNote(receipt.id))?.snippet).toBe('Store Total')
+  })
 })

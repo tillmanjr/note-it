@@ -9,7 +9,7 @@ import {
   decryptSection,
   encryptSection,
   unlockVault,
-} from './vault'
+} from '../src/vault'
 
 // Small Argon2id settings keep the tests fast; the real defaults are checked once below.
 const FAST = { alg: 'argon2id', m: 1024, t: 1, p: 1 } as const

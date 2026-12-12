@@ -1,6 +1,10 @@
+---
+status: current
+covers: [apps/server/src/sync.ts, apps/server/src/db.ts, apps/server/src/app.ts, packages/core/src/syncClient.ts, packages/core/src/syncProtocol.ts, packages/core/src/ledger.ts, packages/core/src/hlc.ts, apps/desktop/src/sync.ts]
+---
 # Sync (milestone 2c)
 
-Decided with the user on 2026-11-18. Builds on [design.md](design.md) and [milestone-2.md](milestone-2.md).
+Decided with the user on 2026-11-18. Builds on [design.md](design.md) and [milestone-2.md](history/milestone-2.md).
 
 ## Decisions
 

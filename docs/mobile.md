@@ -1,3 +1,7 @@
+---
+status: current
+covers: [apps/mobile/**, packages/core/src/nativeKey.ts]
+---
 # Mobile (milestone 3)
 
 Decided with the user on 2026-11-20. Builds on [design.md](design.md), [passkeys.md](passkeys.md) and [vault.md](vault.md).

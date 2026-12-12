@@ -5,7 +5,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { NoteStore, type BlobStore, type SqlDriver } from '@tdjr/core'
 import { CONTRAST_MAX, isNearBlack } from '@tdjr/editor'
-import { convertNote, importNotes, notebookNameFromFile, parseEnex, parseEnexDate, type MediaRef } from './index'
+import { convertNote, importNotes, notebookNameFromFile, parseEnex, parseEnexDate, type MediaRef } from '../src/index'
 import type { JSONContent } from '@tiptap/core'
 
 const enml = (body: string) =>

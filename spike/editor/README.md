@@ -8,4 +8,4 @@ npm install
 npm run dev
 ```
 
-See [`docs/editor-spike.md`](../../docs/editor-spike.md) for what to evaluate.
+See [`docs/history/editor-spike.md`](../../docs/history/editor-spike.md) for what to evaluate.

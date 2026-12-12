@@ -1,0 +1,34 @@
+{
+  "redfirst": {
+    "source": [
+      "apps/server/src/**",
+      "packages/*/src/**"
+    ],
+    "test": [
+      "npm test",
+      "npm run test",
+      "vitest"
+    ]
+  },
+  "doccheck": {
+    "docs": [
+      "docs/*.md",
+      "README.md",
+      "CLAUDE.md",
+      "apps/*/README.md",
+      "packages/*/README.md"
+    ],
+    "logs": [
+      "docs/decisions.md",
+      "docs/overrides.md"
+    ]
+  },
+  "prepush": {
+    "ci": [
+      "gitleaks git --redact --no-banner .",
+      "docker compose -f apps/server/docker-compose.yml up -d --wait",
+      "npm run typecheck",
+      "npm test"
+    ]
+  }
+}

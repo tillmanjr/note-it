@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# ai-rules pre-push (D-010, D-011): runs .ai-rules.json prepush.ci and blocks on the first failure;
+# doccheck findings only warn. Activate per clone: git config core.hooksPath .githooks
+AI_RULES="${AI_RULES:-F:/Sync/Xenomorph9/code/ai-rules}"
+TOOL="$AI_RULES/tools/prepush/prepush.ts"
+if [ ! -f "$TOOL" ]; then
+  echo "pre-push: ai-rules tooling not found at $AI_RULES (set AI_RULES). CI parity NOT checked." >&2
+  exit 0
+fi
+exec node "$TOOL" --hook

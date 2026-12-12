@@ -27,10 +27,10 @@ import {
   type Passkeys,
   type SqlDriver,
 } from '@tdjr/core'
-import { buildApp } from './app'
-import { createPool, migrate } from './db'
-import { approvedDevices, decideRequest, pendingRequests, revokeDevice, type PasskeyConfig } from './passkey'
-import { softNativeKeys, softPasskeys } from './softPasskeys'
+import { buildApp } from '../src/app'
+import { createPool, migrate } from '../src/db'
+import { approvedDevices, decideRequest, pendingRequests, revokeDevice, type PasskeyConfig } from '../src/passkey'
+import { softNativeKeys, softPasskeys } from '../src/softPasskeys'
 
 const ADMIN_URL = process.env.TEST_ADMIN_DATABASE_URL ?? 'postgres://notes:notes@localhost:5320/notes'
 const TEST_URL = process.env.TEST_DATABASE_URL ?? 'postgres://notes:notes@localhost:5320/notes_test'

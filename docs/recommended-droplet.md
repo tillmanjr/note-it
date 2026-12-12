@@ -1,3 +1,6 @@
+---
+status: current
+---
 # Recommended droplet
 
 The DigitalOcean droplet for the sync server (milestone 2c). Recommended on 2026-11-18. Prices are from then, so check them on the create page.
